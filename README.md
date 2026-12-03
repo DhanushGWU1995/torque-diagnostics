@@ -67,9 +67,9 @@ Hand-checked / demo samples live in `reply/questions.jsonl` (six lines for the S
 
 | id | Purpose |
 |---|---|
-| `flange-tools` | Copied-sentence + hybrid top-10 (Q6/Q8); gold `3AXD50000349838` p.17 |
+| `flange-tools` | Copied-sentence + hybrid top-15 (Q6/Q8); gold `3AXD50000349838` p.17 |
 | `acs860-reset` | ACS860 autoreset; gold p.68 / p.27 |
-| `acs860-ov-controller-protect` | DeBERTa / weak-confidence path (Q11); gold p.62 |
+| `acs860-kinetic-ride-through` | DeBERTa / weak-confidence path (Q11); `prefer_deberta` demo flag; gold p.62 |
 | `unrelated-stock` | Off-topic domain withhold (Q8/Q9) |
 | `unsupported-on-topic` | On-topic but unsupported procedure withhold (Q9) |
 | `wrong-family-probe` | Same flange question forced onto `ACS860` index → wrong-family withhold (Q9) |
@@ -123,7 +123,7 @@ Then open [http://127.0.0.1:8501](http://127.0.0.1:8501). Keep Streamlit on `127
 - Live stage progress on each **Answer** (model reuse vs disk→GPU, retrieve, Qwen write, DeBERTa, gate, metrics)
 - Answer with citations; confidence; DeBERTa triggered / calls / keeps; withheld yes/no
 - `withheld` shows the domain-restricted refusal (off-topic or unsupported)
-- Top 10 hybrid retrieval passages
+- Top 15 hybrid retrieval passages (same k as retrieve → Qwen)
 - Citation metrics for hand-checked samples (precision, recall, F1, MRR, citation accuracy = precision)
 - **Score all sample questions** — confidence matrix across the sample set
 

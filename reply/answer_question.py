@@ -231,13 +231,23 @@ def sources_footer(rows: list[dict]) -> str:
     return f"More information can be found in {label}."
 
 
-def gate(answer: str, passages: list[dict], entails, question: str = "") -> str:
+def gate(
+    answer: str,
+    passages: list[dict],
+    entails,
+    question: str = "",
+    *,
+    prefer_deberta: bool = False,
+) -> str:
     """Keep supported draft sentences, attach sources, or withhold.
 
     Prefer Qwen's wording when a retrieved page supports the claim (exact
     copy, strong word overlap, or DeBERTa entailment). Drop unsupported
     claims. If nothing survives, return WITHHOLD. Streamlit just shows
     whatever string this returns.
+
+    prefer_deberta: demo-only flag. Skip cheap lexical accepts so MNLI must
+    judge weak paraphrases (Q11). Other samples leave this False.
     """
     if is_refusal(answer):
         return WITHHOLD
@@ -256,7 +266,8 @@ def gate(answer: str, passages: list[dict], entails, question: str = "") -> str:
                 if page_sentence:
                     shared = sum(word in page_sentence.lower() for word in novel)
                     covered.append((shared, page_sentence.rstrip(".").strip(), row))
-        if covered:
+        # Normal path: covering sentence is enough. Demo path forces DeBERTa.
+        if covered and not prefer_deberta:
             best_shared = max(item[0] for item in covered)
             # Keep fluent Qwen wording; cite every page that covers the claim.
             rows = [item[2] for item in covered if item[0] == best_shared]
@@ -274,7 +285,10 @@ def gate(answer: str, passages: list[dict], entails, question: str = "") -> str:
                 ratio = hit / len(novel)
                 found = best_line(row["text"], novel)
                 line = found[0] if found else None
-                if ratio >= 0.5 or (found and found[1] >= 0.40) or (
+                if prefer_deberta:
+                    if line and entails(line, claim):
+                        supporters.append(row)
+                elif ratio >= 0.5 or (found and found[1] >= 0.40) or (
                     line and ratio >= 0.34 and entails(line, claim)
                 ):
                     supporters.append(row)
@@ -295,10 +309,14 @@ def gate(answer: str, passages: list[dict], entails, question: str = "") -> str:
                     line_text.lower().rstrip(".:") == part.lower().rstrip(".:")
                     for line_text in page_lines(row["text"])
                 )
-                # Slightly looser overlap (0.40) before DeBERTa; still require support.
-                if exact:
+                if prefer_deberta:
+                    # Demo: require MNLI even when overlap would have auto-kept.
+                    if line and entails(line, part):
+                        supporters.append(row)
+                elif exact:
                     supporters.append(row)
                 elif found and (found[1] >= 0.40 or entails(line, part)):
+                    # Slightly looser overlap (0.40) before DeBERTa; still require support.
                     supporters.append(row)
             if not supporters:
                 continue

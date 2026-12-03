@@ -38,7 +38,7 @@ from evaluate_answers import (  # noqa: E402
 )
 from manual_tokens import route_families  # noqa: E402
 
-SHOW_PASSAGES = 10
+SHOW_PASSAGES = 15
 RETRIEVE_K = 15
 
 ProgressFn = Callable[[str, str], None]
@@ -120,6 +120,8 @@ def run_turn(
     gold: list[dict] | None = None,
     expect_withhold: bool = False,
     force_family: str | None = None,
+    skip_retrieve: bool = False,
+    prefer_deberta: bool = False,
     retrieve_k: int = RETRIEVE_K,
     show_passages: int = SHOW_PASSAGES,
     on_progress: ProgressFn | None = None,
@@ -128,6 +130,38 @@ def run_turn(
     question = question.strip()
     if not question:
         raise ValueError("question is empty")
+
+    # Domain-withhold demos would otherwise load the huge library index.
+    if skip_retrieve:
+        _note(on_progress, "route", "domain withhold demo — skip index retrieve")
+        families = [force_family.strip()] if force_family else route_families(question)
+        _note(on_progress, "answer", "releasing domain-restricted withhold")
+        metrics = None
+        if gold is not None or expect_withhold:
+            scores = prediction_scores([], gold or [], True, expect_withhold)
+            metrics = {
+                "precision": float(scores["precision"]),
+                "recall": float(scores["recall"]),
+                "f1": float(scores["f1"]),
+                "mrr": float(scores["mrr"]),
+                "rank": int(scores["rank"]),
+                "citation_accuracy": float(scores["precision"]),
+            }
+        return {
+            "question": question,
+            "folders": families,
+            "answer": WITHHOLD,
+            "confidence": "withheld",
+            "withheld": True,
+            "deberta_triggered": False,
+            "deberta_calls": 0,
+            "deberta_keeps": 0,
+            "cited_pages": [],
+            "passages": [],
+            "metrics": metrics,
+            "gold": gold or [],
+            "expect_withhold": expect_withhold,
+        }
 
     warm_models(on_progress)
 
@@ -185,8 +219,21 @@ def run_turn(
             )
             return kept
 
-        _note(on_progress, "gate", "running confidence gate (copy / DeBERTa / withhold)")
-        released = gate(draft_text, passages, counting_entails, question)
+        if prefer_deberta:
+            _note(
+                on_progress,
+                "gate",
+                "demo prefer_deberta — skip copy shortcuts, require MNLI",
+            )
+        else:
+            _note(on_progress, "gate", "running confidence gate (copy / DeBERTa / withhold)")
+        released = gate(
+            draft_text,
+            passages,
+            counting_entails,
+            question,
+            prefer_deberta=prefer_deberta,
+        )
         confidence = confidence_label(released, calls["keeps"])
         deberta_calls = calls["count"]
         deberta_keeps = calls["keeps"]
@@ -251,6 +298,8 @@ def run_sample(item: dict, **kwargs) -> dict:
         gold=item.get("relevant") or [],
         expect_withhold=bool(item.get("withhold")),
         force_family=forced,
+        skip_retrieve=bool(item.get("skip_retrieve")),
+        prefer_deberta=bool(item.get("prefer_deberta")),
         **kwargs,
     )
 

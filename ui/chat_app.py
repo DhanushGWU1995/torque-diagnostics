@@ -96,7 +96,7 @@ with right:
 - `withheld`: domain-restricted refusal from the confidence gate
   (off-topic or unsupported by retrieved pages)
 - DeBERTa: whether the gate called it, call count, keep count
-- Top 10 hybrid retrieval passages
+- Top 15 hybrid retrieval passages (same k Qwen uses)
 - Citation metrics when the question is a hand-checked sample
   (precision, recall, F1, MRR; citation accuracy = precision)
 
@@ -141,7 +141,7 @@ def _render_result(result: dict) -> None:
         elif result.get("expect_withhold"):
             st.caption("Gold: answer should be withheld")
 
-    st.markdown("### Top 10 retrieval passages")
+    st.markdown("### Top 15 retrieval passages")
     for row in result["passages"]:
         with st.expander(
             f"#{row['rank']}  score={row['score']:.4f}  "
