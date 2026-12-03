@@ -54,6 +54,12 @@ On EC2 you can keep the same exports in `~/.aws_session.env` and `set -a; . ~/.a
 - [nlp-output/](nlp-output/) — proposal NLP/ML questions 6–11 (retrieval compare, identifier families, gate cite/drop, withhold reasons, confidence method + UI capture notes).
 - [eda-output/](eda-output/) — exploratory questions 1–5 charts and tables.
 
+## RAG App UI Demo
+- [Watch Demo Video](https://drive.google.com/file/d/1hZL2BSRGE1HOKdAe5wdFvGp0Fthx2gUQ/view?usp=sharing)
+
+## S3 Data File View
+- [Data File View](https://drive.google.com/file/d/1AZjb2NVJP1wUUDA5KyLm-dIRG2sFllEl/view?usp=sharing)
+
 ## Reply and evaluation (CLI)
 
 ```bash
