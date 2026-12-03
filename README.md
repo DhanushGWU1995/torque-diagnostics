@@ -55,7 +55,7 @@ On EC2 you can keep the same exports in `~/.aws_session.env` and `set -a; . ~/.a
 - [eda-output/](eda-output/) — exploratory questions 1–5 charts and tables.
 
 ## RAG App UI Demo
-- [Watch Demo Video](https://drive.google.com/file/d/1hZL2BSRGE1HOKdAe5wdFvGp0Fthx2gUQ/view?usp=sharing)
+- [Watch Demo Video](https://github.com/gwu-dats6450-big-data/dats6450-fall26-term-project-group-1/blob/main/demo/README.md)
 
 ## S3 Data File View
 - [Data File View](https://drive.google.com/file/d/1AZjb2NVJP1wUUDA5KyLm-dIRG2sFllEl/view?usp=sharing)
