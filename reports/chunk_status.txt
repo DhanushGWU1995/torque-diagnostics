@@ -1,0 +1,8 @@
+parquet_shards=28665
+remaining=0
+this_run_completed=0
+this_run_total=0
+stored=0
+empty=0
+failed=0
+note=regenerated_status_only_no_conversion
