@@ -1,0 +1,10 @@
+k=15
+precision, recall, f1, and mrr score the pages cited in the answer
+id	precision	recall	f1	mrr	rank	relevant	confidence
+flange-tools	precision=1.000	recall=1.000	f1=1.000	mrr=1.000	rank=1	relevant=3AXD50000349838 p.17	confidence=copied-sentence; deberta_calls=0
+  answer: To install the drive mechanically, you need the following tools: drill with suitable bits; screwdriver set (Torx, flat and/or Phillips, as appropriate); torque wrench; socket set, Hex key set (metric) (document 3AXD50000349838, page 17).
+acs860-reset	precision=1.000	recall=0.500	f1=0.667	mrr=1.000	rank=1	relevant=3AXD50000034052 p.68, 3ABD00069490 p.27	confidence=deberta; deberta_calls=1
+  answer: The drive can automatically reset itself after overcurrent, overvoltage, undervoltage and external faults (document 3AXD50000034052, page 68).
+acs860-ov-controller-protect	precision=0.500	recall=1.000	f1=0.667	mrr=1.000	rank=1	relevant=3AXD50000034052 p.62	confidence=deberta; deberta_calls=2
+  answer: load overhauls the motor shaft, causing the shaft to turn faster than the applied (document 3AXD50000034052, page 62; document 3AXD50001240004, page 70).
+macro	precision=0.833	recall=0.833	f1=0.778	mrr=1.000
