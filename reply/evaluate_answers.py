@@ -14,7 +14,15 @@ no prediction to score.
     ANSWER=1 uv run python reply/evaluate_answers.py
 
 QUESTIONS overrides the question file. TOP_K overrides the passage
-cutoff. Report goes to evaluation_report.txt in the working directory.
+cutoff. REPORT overrides the output path (default evaluation_report.txt
+in the working directory).
+
+Large labelled eval lives in reply/eval_questions.jsonl — keep
+reply/questions.jsonl for Streamlit demos only:
+
+    ANSWER=1 QUESTIONS=reply/eval_questions.jsonl \\
+      REPORT=reports/evaluation_report_eval_v1.txt \\
+      uv run python reply/evaluate_answers.py
 """
 
 from __future__ import annotations
@@ -117,7 +125,12 @@ def mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
-def answer_one(question: str, hits: list[dict]) -> tuple[str, str, int, int]:
+def answer_one(
+    question: str,
+    hits: list[dict],
+    *,
+    prefer_deberta: bool = False,
+) -> tuple[str, str, int, int]:
     """Run the writer and the gate.
 
     Returns released text, confidence label, DeBERTa call count, and DeBERTa keep count.
@@ -135,7 +148,13 @@ def answer_one(question: str, hits: list[dict]) -> tuple[str, str, int, int]:
             calls["keeps"] += 1
         return kept
 
-    released = gate(draft(question, passages), passages, counting_entails, question)
+    released = gate(
+        draft(question, passages),
+        passages,
+        counting_entails,
+        question,
+        prefer_deberta=prefer_deberta,
+    )
     return released, confidence_label(released, calls["keeps"]), calls["count"], calls["keeps"]
 
 
@@ -147,11 +166,14 @@ def format_row(item: dict, scores: dict[str, float | int], released: str, check:
     pages = ", ".join(
         f"{page['document_id']} p.{page['page_number']}" for page in item.get("relevant", [])
     )
+    qtype = str(item.get("type") or "")
     line = (
         f"{item['id']}\tprecision={scores['precision']:.3f}\trecall={scores['recall']:.3f}\t"
         f"f1={scores['f1']:.3f}\tmrr={scores['mrr']:.3f}\trank={scores['rank']}\t"
         f"relevant={pages or 'withhold'}"
     )
+    if qtype:
+        line += f"\ttype={qtype}"
     if check:
         line += f"\tconfidence={check}"
     if released:
@@ -163,29 +185,79 @@ def evaluate(questions: list[dict], k: int) -> str:
     lines = [
         f"k={k}",
         "precision, recall, f1, and mrr score the pages cited in the answer",
-        "id\tprecision\trecall\tf1\tmrr\trank\trelevant\tconfidence",
+        "withhold_accuracy / false_withhold / false_answer summarize the gate on labelled withhold flags",
+        "id\tprecision\trecall\tf1\tmrr\trank\trelevant\ttype\tconfidence",
     ]
-    scored = []
+    scored: list[dict[str, float | int]] = []
+    expect_flags: list[bool] = []
+    got_withheld: list[bool] = []
     for item in questions:
-        families = route_families(item["question"])
-        hits = retrieve(item["question"], families, k)
-        released, check, calls, _keeps = answer_one(item["question"], hits)
+        expect_withhold = bool(item.get("withhold"))
+        forced = str(item.get("force_family") or "").strip()
+        skip_retrieve = bool(item.get("skip_retrieve"))
+        prefer_deberta = bool(item.get("prefer_deberta"))
+        question = str(item["question"])
+
+        if skip_retrieve:
+            released, check, calls, _keeps = WITHHOLD, "withheld", 0, 0
+        else:
+            families = [forced] if forced else route_families(question)
+            # Off-topic asks with no named drive fall back to library — skip
+            # that huge index (same safety as the chat UI path).
+            if families == ["library"]:
+                released, check, calls, _keeps = WITHHOLD, "withheld", 0, 0
+            else:
+                hits = retrieve(question, families, k)
+                released, check, calls, _keeps = answer_one(
+                    question,
+                    hits,
+                    prefer_deberta=prefer_deberta,
+                )
         withheld = check == "withheld"
         scores = prediction_scores(
             cited_pages(released),
             item.get("relevant", []),
             withheld,
-            bool(item.get("withhold")),
+            expect_withhold,
         )
         scored.append(scores)
+        expect_flags.append(expect_withhold)
+        got_withheld.append(withheld)
         check = f"{check}; deberta_calls={calls}"
         lines.append(format_row(item, scores, released, check))
+
     lines.append(
         "macro\t"
         f"precision={mean([float(row['precision']) for row in scored]):.3f}\t"
         f"recall={mean([float(row['recall']) for row in scored]):.3f}\t"
         f"f1={mean([float(row['f1']) for row in scored]):.3f}\t"
         f"mrr={mean([float(row['mrr']) for row in scored]):.3f}"
+    )
+
+    # Gate behavior on labelled withhold expectations (feedback metrics).
+    n = len(questions)
+    expect_yes = sum(1 for flag in expect_flags if flag)
+    expect_no = n - expect_yes
+    true_withhold = sum(
+        1 for exp, got in zip(expect_flags, got_withheld) if exp and got
+    )
+    false_withhold = sum(
+        1 for exp, got in zip(expect_flags, got_withheld) if (not exp) and got
+    )
+    false_answer = sum(
+        1 for exp, got in zip(expect_flags, got_withheld) if exp and (not got)
+    )
+    withhold_accuracy = (true_withhold / expect_yes) if expect_yes else 0.0
+    false_withhold_rate = (false_withhold / expect_no) if expect_no else 0.0
+    false_answer_rate = (false_answer / expect_yes) if expect_yes else 0.0
+    lines.append(
+        "withhold_summary\t"
+        f"n={n}\texpect_withhold={expect_yes}\t"
+        f"withhold_accuracy={withhold_accuracy:.3f}\t"
+        f"false_withhold_rate={false_withhold_rate:.3f}\t"
+        f"false_answer_rate={false_answer_rate:.3f}\t"
+        f"false_withhold_count={false_withhold}\t"
+        f"false_answer_count={false_answer}"
     )
     return "\n".join(lines) + "\n"
 
@@ -231,7 +303,9 @@ def main() -> int:
         return 1
     k = int(os.environ.get("TOP_K", "15"))
     report = evaluate(load_questions(path), k)
-    Path(REPORT_NAME).write_text(report, encoding="utf-8")
+    out = Path(os.environ.get("REPORT", REPORT_NAME))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report, encoding="utf-8")
     print(report, end="")
     return 0
 

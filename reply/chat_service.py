@@ -7,6 +7,7 @@ so the UI and the CLI eval stay in sync.
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -131,11 +132,8 @@ def run_turn(
     if not question:
         raise ValueError("question is empty")
 
-    # Domain-withhold demos would otherwise load the huge library index.
-    if skip_retrieve:
-        _note(on_progress, "route", "domain withhold demo — skip index retrieve")
-        families = [force_family.strip()] if force_family else route_families(question)
-        _note(on_progress, "answer", "releasing domain-restricted withhold")
+    def _withhold_payload(families: list[str], *, reason: str) -> dict:
+        _note(on_progress, "answer", reason)
         metrics = None
         if gold is not None or expect_withhold:
             scores = prediction_scores([], gold or [], True, expect_withhold)
@@ -163,19 +161,39 @@ def run_turn(
             "expect_withhold": expect_withhold,
         }
 
-    warm_models(on_progress)
+    # Optional skip_retrieve is for offline harnesses only — UI samples do not set it.
+    if skip_retrieve:
+        _note(on_progress, "route", "skip retrieve requested")
+        families = [force_family.strip()] if force_family else route_families(question)
+        return _withhold_payload(families, reason="releasing domain-restricted withhold")
 
+    _note(on_progress, "route", "picking folder(s) from the question text")
     if force_family:
         families = [force_family.strip()]
-        _note(
-            on_progress,
-            "route",
-            f"demo override: forcing folder {families[0]} (wrong-family probe)",
-        )
     else:
-        _note(on_progress, "route", "picking folder(s) from the question text")
         families = route_families(question)
+        # "According to the ACS860 manuals, ..." means search that folder only.
+        cue = re.search(
+            r"(?i)\baccording to the\s+([A-Za-z0-9][A-Za-z0-9\-]+)\s+manuals?\b",
+            question,
+        )
+        if cue:
+            named = cue.group(1)
+            if named in families or named.upper() in {f.upper() for f in families}:
+                match = next(f for f in families if f.upper() == named.upper())
+                families = [match]
+                _note(on_progress, "route", f"manuals cue → folder {match}")
     _note(on_progress, "route", f"folders: {', '.join(families)}")
+
+    # Off-topic asks with no named drive fall back to library; skip that huge
+    # index and withhold (same safe behavior as the old UI stock sample).
+    if families == ["library"]:
+        return _withhold_payload(
+            families,
+            reason="no drive family named — withholding off-domain ask",
+        )
+
+    warm_models(on_progress)
 
     _note(
         on_progress,
@@ -219,14 +237,7 @@ def run_turn(
             )
             return kept
 
-        if prefer_deberta:
-            _note(
-                on_progress,
-                "gate",
-                "demo prefer_deberta — skip copy shortcuts, require MNLI",
-            )
-        else:
-            _note(on_progress, "gate", "running confidence gate (copy / DeBERTa / withhold)")
+        _note(on_progress, "gate", "running confidence gate (copy / DeBERTa / withhold)")
         released = gate(
             draft_text,
             passages,
@@ -292,14 +303,11 @@ def run_turn(
 
 
 def run_sample(item: dict, **kwargs) -> dict:
-    forced = str(item.get("force_family") or "").strip() or None
+    """Run a UI sample from question text only (no demo control flags)."""
     return run_turn(
         item["question"],
         gold=item.get("relevant") or [],
         expect_withhold=bool(item.get("withhold")),
-        force_family=forced,
-        skip_retrieve=bool(item.get("skip_retrieve")),
-        prefer_deberta=bool(item.get("prefer_deberta")),
         **kwargs,
     )
 

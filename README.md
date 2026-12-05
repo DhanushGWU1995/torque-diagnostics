@@ -69,16 +69,16 @@ QUESTION='What tools are needed to flange-mount an ACS880-11?' \
 ANSWER=1 uv run python reply/evaluate_answers.py
 ```
 
-Hand-checked / demo samples live in `reply/questions.jsonl` (six lines for the Streamlit dropdown):
+Hand-checked UI samples live in `reply/questions.jsonl` (six lines for the Streamlit dropdown). Each line is the question text plus an optional UI Demo **label** (scenario name only — no control flags). Routing and the confidence gate use the question alone:
 
-| id | Purpose |
+| UI Demo label | Question focus |
 |---|---|
-| `flange-tools` | Copied-sentence + hybrid top-15 (Q6/Q8); gold `3AXD50000349838` p.17 |
-| `acs860-reset` | ACS860 autoreset; gold p.68 / p.27 |
-| `acs860-kinetic-ride-through` | DeBERTa / weak-confidence path (Q11); `prefer_deberta` demo flag; gold p.62 |
-| `unrelated-stock` | Off-topic domain withhold (Q8/Q9) |
-| `unsupported-on-topic` | On-topic but unsupported procedure withhold (Q9) |
-| `wrong-family-probe` | Same flange question forced onto `ACS860` index → wrong-family withhold (Q9) |
+| Copied sentence + hybrid top-15 | Flange-mount tools for ACS880-11; gold `3AXD50000349838` p.17 |
+| Copied sentence, multi-document | ACS860 autoreset faults; gold p.68 / p.27 |
+| Paraphrase / DeBERTa confidence path | ACS860 kinetic energy / mains loss; gold p.62 |
+| Off-topic domain withhold | ABB share price |
+| Unsupported on-topic withhold | Secret factory override password for ACS860 |
+| Wrong-family / unsupported withhold | ACS880-11 flange tools asked against ACS860 manuals |
 
 Scores: precision, recall, F1, MRR on **cited** pages. Confidence: `copied-sentence`, `deberta`, or `withheld` (plus `deberta_calls`).
 

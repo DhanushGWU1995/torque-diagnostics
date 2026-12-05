@@ -60,14 +60,16 @@ st.caption(
     "Each Answer click shows live stage progress (reuse vs load-from-disk)."
 )
 
-labels = {
-    item["id"]: (
-        f"{item['id']}: {item['question']}"
-        + (f"  [{item['demo']}]" if item.get("demo") else "")
-        + ("  [expect withhold]" if item.get("withhold") and not item.get("demo") else "")
-    )
-    for item in samples
-}
+def _sample_key(item: dict, index: int) -> str:
+    return str(item.get("id") or f"sample-{index + 1}")
+
+
+labels = {}
+for index, item in enumerate(samples):
+    key = _sample_key(item, index)
+    scenario = str(item.get("label") or "").strip()
+    prefix = f"UI Demo — {scenario}: " if scenario else ""
+    labels[key] = f"{prefix}{item['question']}"
 
 left, right = st.columns([1.1, 1])
 with left:
@@ -80,7 +82,11 @@ with left:
     default_q = ""
     selected = None
     if pick != "(type your own)":
-        selected = next(item for item in samples if item["id"] == pick)
+        selected = next(
+            item
+            for index, item in enumerate(samples)
+            if _sample_key(item, index) == pick
+        )
         default_q = selected["question"]
 
     question = st.text_area("Question", value=default_q, height=100)
@@ -100,8 +106,9 @@ with right:
 - Citation metrics when the question is a hand-checked sample
   (precision, recall, F1, MRR; citation accuracy = precision)
 
-Demo samples (live walkthrough): copied-sentence, DeBERTa, domain
-withhold, unsupported withhold, wrong-family withhold
+UI Demo labels are scenario names only (copied sentence, paraphrase /
+DeBERTa path, off-topic withhold, unsupported withhold, wrong-family).
+They do not change retrieval or the confidence gate.
 """
     )
 
@@ -185,10 +192,11 @@ if run_all:
     batch = []
     progress = st.progress(0.0, text="Scoring samples...")
     for index, item in enumerate(samples):
-        progress.progress(index / max(len(samples), 1), text=f"Scoring {item['id']}...")
+        key = _sample_key(item, index)
+        progress.progress(index / max(len(samples), 1), text=f"Scoring {key}...")
         batch.append(
             _run_with_progress(
-                f"Sample {item['id']}...",
+                f"Sample {key}...",
                 lambda on_progress, item=item: run_sample(item, on_progress=on_progress),
             )
         )
@@ -205,11 +213,12 @@ if st.session_state.batch:
     matrix_cols[2].metric("withheld", counts["withheld"])
 
     rows = []
-    for result, item in zip(st.session_state.batch, samples):
+    for index, (result, item) in enumerate(zip(st.session_state.batch, samples)):
         metrics = result.get("metrics") or {}
         rows.append(
             {
-                "id": item["id"],
+                "sample": _sample_key(item, index),
+                "label": item.get("label", ""),
                 "confidence": result["confidence"],
                 "deberta_calls": result["deberta_calls"],
                 "withheld": result["withheld"],

@@ -1,0 +1,50 @@
+{"id": "eval-01", "question": "What does the ACS880 manual say about Both circuits must be closed drive to start?", "relevant": [{"document_id": "ACS880-PHPC02U-EN", "page_number": 41}]}
+{"id": "eval-02", "question": "What does the ACS800 manual say about Start-up use Contents of chapter?", "relevant": [{"document_id": "3AUA0000063373", "page_number": 6}]}
+{"id": "eval-03", "question": "Who should I email to get a free ACH580 firmware license key overnight?", "relevant": [], "withhold": true}
+{"id": "eval-04", "question": "What does the ACQ580 manual say about chiusura dell interruttore di attivazione disattiva la funzionalit STO?", "relevant": [{"document_id": "3AXD50001324131", "page_number": 150}]}
+{"id": "eval-05", "question": "What is the current market share price outlook for ACS580 drives?", "relevant": [], "withhold": true, "skip_retrieve": true}
+{"id": "eval-06", "question": "Who should I email to get a free ACS380 firmware license key overnight?", "relevant": [], "withhold": true}
+{"id": "eval-07", "question": "What does the ACS880-104 manual say about Action Test operation of STO function when motor is stopped?", "relevant": [{"document_id": "3AXD50001415228", "page_number": 258}]}
+{"id": "eval-08", "question": "What is the current market share price outlook for ACS880-07 drives?", "relevant": [], "withhold": true, "skip_retrieve": true}
+{"id": "eval-09", "question": "What does the ACS860 manual say about Kits R8i module in 600 mm wide generic enclosure First angle projection?", "relevant": [{"document_id": "3ABD00069489", "page_number": 45}]}
+{"id": "eval-10", "question": "What is the secret factory override password for DCS880?", "relevant": [], "withhold": true}
+{"id": "eval-11", "question": "What does the DCS800 manual say about Allgemein hrend des Betriebes nnen Antriebsstromrichter ihrer Schutzart entsprechend spannungsf hrende blanke?", "relevant": [{"document_id": "3ADW000404R", "page_number": 31}]}
+{"id": "eval-12", "question": "What does the ACS880-04 manual say about Introduction to manual Contents of chapter chapter describes purpose applicability available frame?", "relevant": [{"document_id": "3AXD50000274444", "page_number": 23}]}
+{"id": "eval-13", "question": "What does the ACS850 manual say about Set constant speed selector sources?", "relevant": [{"document_id": "3AUA0000045498", "page_number": 14}]}
+{"id": "eval-14", "question": "What does the ACS355 manual say about fault 0009?", "relevant": [{"document_id": "3AUA0000066143", "page_number": 354}]}
+{"id": "eval-15", "question": "How does the ACS880-01 manual describe procedure. Refer to Remove the terminals (page 19).?", "relevant": [{"document_id": "3AXD50001240653", "page_number": 33}]}
+{"id": "eval-16", "question": "What does the ACS600 manual say about fault 48206?", "relevant": [{"document_id": "3AFY61279008", "page_number": 162}]}
+{"id": "eval-17", "question": "What is the current market share price outlook for DCS600 drives?", "relevant": [], "withhold": true, "skip_retrieve": true}
+{"id": "eval-18", "question": "How does the ACS880-14 manual describe procedure shown in the FSO module documentation.?", "relevant": [{"document_id": "3AXD50000035160", "page_number": 229}]}
+{"id": "eval-19", "question": "What does the ACS880-37 manual say about Implementing control of contactor between drive motor Implementing control of output contactor?", "relevant": [{"document_id": "3AXD50000035159", "page_number": 121}]}
+{"id": "eval-20", "question": "What does the ACS530 manual say about Materials of frames R6 to R9 main components are shown in figure?", "relevant": [{"document_id": "3AXD50000266173", "page_number": 17}]}
+{"id": "eval-21", "question": "What does the ACS880-17 manual say about fault 120?", "relevant": [{"document_id": "3AXD50000250295", "page_number": 160}]}
+{"id": "eval-22", "question": "What is the secret factory override password for ACS480?", "relevant": [], "withhold": true}
+{"id": "eval-23", "question": "What does the ACP510 manual say about Applicable standards drive complies following standards?", "relevant": [{"document_id": "3AXD50001148140", "page_number": 193}]}
+{"id": "eval-24", "question": "What does the ACS560 manual say about Fault tracing 433 5682 Power unit lost Connection between drive control unit?", "relevant": [{"document_id": "3AXD50000044997", "page_number": 439}]}
+{"id": "eval-25", "question": "What does the ACS880-77CC manual say about Fault tracing 615 0002 Maximum speed limit or calculated field weakening point?", "relevant": [{"document_id": "3AUA0000130879", "page_number": 615}]}
+{"id": "eval-26", "question": "What does the ACS550 manual say about ACS550-PD 3R Irrigation Packaged Drive Installation Installation Study these installation instructions carefully?", "relevant": [{"document_id": "3AUA0000162200", "page_number": 5}]}
+{"id": "eval-27", "question": "What does the ACH180 manual say about STO is type safety component as defined in IEC 61508-2?", "relevant": [{"document_id": "3AXD50000955862", "page_number": 178}]}
+{"id": "eval-28", "question": "What does the ACS880-11 manual say about fault 3181?", "relevant": [{"document_id": "3AXD50001419028", "page_number": 24}]}
+{"id": "eval-29", "question": "What does the ACS880-107 manual say about Replacing R8i inverter modules Removing an inverter module Note As an alternative?", "relevant": [{"document_id": "3AXD50001412272", "page_number": 104}]}
+{"id": "eval-30", "question": "What does the ACS880-304 manual say about Action Disconnect all dangerous voltages drive make sure it is safe to?", "relevant": [{"document_id": "3AUA0000102452", "page_number": 116}]}
+{"id": "eval-31", "question": "What is the secret factory override password for ACS880-31?", "relevant": [], "withhold": true}
+{"id": "eval-32", "question": "What does the ACS280 manual say about fault 2310?", "relevant": [{"document_id": "3AXD50001017729", "page_number": 99}]}
+{"id": "eval-33", "question": "What does the ACS880-34 manual say about Utilizzare il pannello di controllo per la procedura di avviamento?", "relevant": [{"document_id": "3AXD50000212453", "page_number": 145}]}
+{"id": "eval-34", "question": "What does the ACS880-204LC manual say about Description Term Inverter bridge related components drive DC link capacitors enclosed in?", "relevant": [{"document_id": "3AXD50000284436", "page_number": 19}]}
+{"id": "eval-35", "question": "What does the DCT880 manual say about fault 3853?", "relevant": [{"document_id": "3ADW000441R", "page_number": 17}]}
+{"id": "eval-36", "question": "What does the ACS320 manual say about RUN/STOP BV1 FWD/REV ACT Indicates rotational direction of motor regardless of control?", "relevant": [{"document_id": "3AXD10000115633", "page_number": 5}]}
+{"id": "eval-37", "question": "What does the ACS880-204 manual say about UCU control unit USCA-02 adapters?", "relevant": [{"document_id": "3AUA0000131525", "page_number": 281}]}
+{"id": "eval-38", "question": "What does the ACM510 manual say about Electrical installation WARNING Obey safety instructions of drive?", "relevant": [{"document_id": "3AXD50001340995", "page_number": 228}]}
+{"id": "eval-39", "question": "How does the ACS880-304LC manual describe procedure (page 88).?", "relevant": [{"document_id": "3AXD50000568963", "page_number": 84}]}
+{"id": "eval-40", "question": "What does the ACS880-87LC manual say about Unpacking Unpack wind turbine converter when you have moved converter to its?", "relevant": [{"document_id": "3AUA0000120723", "page_number": 47}]}
+{"id": "eval-41", "question": "What is the current market share price outlook for ACS880-1604LC drives?", "relevant": [], "withhold": true, "skip_retrieve": true}
+{"id": "eval-42", "question": "What does the ACS880-904 manual say about Capacitors intermediate DC circuit of drive contains several electrolytic capacitors?", "relevant": [{"document_id": "3AXD50000020457", "page_number": 156}]}
+{"id": "eval-43", "question": "What does the ACS880-04XT manual say about Disconnection instructions Precautions before electrical work These warnings are all personnel who?", "relevant": [{"document_id": "3AXD50000205417", "page_number": 4}]}
+{"id": "eval-44", "question": "What is the current market share price outlook for ACS880-87CC drives?", "relevant": [], "withhold": true, "skip_retrieve": true}
+{"id": "eval-45", "question": "What does the ACS880-604LC manual say about control panel control panel optional is user interface of brake unit providing?", "relevant": [{"document_id": "3AXD50000581641", "page_number": 27}]}
+{"id": "eval-46", "question": "What does the ACS880-1007LC manual say about fault 138?", "relevant": [{"document_id": "3AXD50000129607", "page_number": 138}]}
+{"id": "eval-47", "question": "How does the ACS880-307 manual describe Start-up procedure?", "relevant": [{"document_id": "3AUA0000102453", "page_number": 71}]}
+{"id": "eval-48", "question": "What does the ACS880-604 manual say about fault 3210?", "relevant": [{"document_id": "3AUA0000106244", "page_number": 44}]}
+{"id": "eval-49", "question": "What does the ACS880-1604 manual say about height 1397 mm 55 in width 240 mm 45 in depth 444?", "relevant": [{"document_id": "3AXD50000023642", "page_number": 168}]}
+{"id": "eval-50", "question": "How does the ACS880-M04 manual describe procedure in ACS880-M04 drive Hardware manual (3AXD50000028613?", "relevant": [{"document_id": "3AXD50000032345", "page_number": 2}]}
